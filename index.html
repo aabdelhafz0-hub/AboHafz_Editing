@@ -222,6 +222,18 @@ header.glass{border-top:0;border-inline:0;box-shadow:0 1px 0 color-mix(in srgb,v
 main section{padding-top:4.5rem;padding-bottom:4.5rem}#hero{padding-top:6rem}
 .plan .disp.text-4xl{font-size:2rem}
 }
+
+/* ===== Drive player ===== */
+#pv .dfr{display:none;width:100%;aspect-ratio:16/9;border:0;background:#000;order:1}
+#pv.drv{aspect-ratio:auto;display:flex;flex-direction:column;max-height:calc(100dvh - 32px);overflow:auto}
+#pv.drv .dfr{display:block}
+#pv.drv,#pv.drv *{cursor:auto!important}
+#pv.drv>.scene,#pv.drv>.absolute.inset-0{display:none}
+#pv.drv>.absolute.top-3{position:static;order:0;padding:10px 12px;justify-content:flex-end}
+#pv.drv #ptc,#pv.drv .bar{display:none}
+#pv.drv>.absolute.bottom-0{position:static;order:2}
+.card[data-drive]::after{content:'▶';position:absolute;left:50%;top:42%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);border:1px solid var(--a);color:var(--a);font-size:20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;z-index:2;transition:opacity .2s}
+@media (hover:hover){.card[data-drive]:hover::after{opacity:0}}
 </style>
 </head>
 <body class="cur intro-on">
@@ -615,6 +627,15 @@ function attachVid(host,src){if(!host||!src)return;host.dataset.video=src;const 
 attachVid($('#mon'),CLIPS.mon);
 let hc=null;
 $$('.card').forEach((c,i)=>{c.children[1].classList.add('ttl');c.insertAdjacentHTML('afterbegin','<div class="media"></div>');c.insertAdjacentHTML('beforeend','<div class="hud"><i></i>REC <span class="tcx">00:00:00:00</span></div>');attachVid(c.querySelector('.media'),CLIPS.cards[i]);c.addEventListener('pointerenter',()=>hc=c);c.addEventListener('pointerleave',()=>hc=null)});
+/* Drive videos: thumbnail on card + inline player */
+const DRIVE=['1wqaSlS-ZQMT8naZEV4N_uigGc7OlxHv1','1ZdKqciIC2XqO4OchmV4qCYGvXSF5ikvf','','','',''];
+$$('.card').forEach((c,i)=>{const id=DRIVE[i];if(!id)return;c.dataset.drive=id;
+ c.querySelector('.media').insertAdjacentHTML('afterbegin','<img class="vid ok" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id='+id+'&sz=w800" onerror="this.remove()">');
+ c.onclick=()=>openP(c.querySelector('.disp').textContent,c.querySelector('.mono').textContent,c.dataset.d,id)});
+{const _o=window.openP;window.openP=function(t,m,d,id){_o(t,m,d);const pv=$('#pv');let f=$('#dfr');
+ if(!f){f=document.createElement('iframe');f.id='dfr';f.className='dfr';f.allow='autoplay; fullscreen';f.allowFullscreen=true;f.referrerPolicy='no-referrer';f.title='video';pv.appendChild(f)}
+ if(id){f.src='https://drive.google.com/file/d/'+id+'/preview';pv.classList.add('drv')}else{f.src='about:blank';pv.classList.remove('drv')}};
+ const _c=window.closeP;window.closeP=function(){_c();const f=$('#dfr');if(f)f.src='about:blank';$('#pv').classList.remove('drv')}}
 /* audio analyser (beat + mic) */
 let an,buf,bOn=0,mOn=0,ms;
 function ens(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();if(!an){an=ac.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.7;buf=new Uint8Array(an.frequencyBinCount)}}
